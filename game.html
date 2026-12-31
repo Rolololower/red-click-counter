@@ -33,7 +33,7 @@ var nodes=[
 {id:"prestigeEcho",name:"Эхо престижа",cost:3,parent:"firstPulse",desc:"Очки престижа ×1.50."},
 {id:"clickSurge",name:"Импульс силы",cost:5,parent:"clickPower",desc:"Сила клика ×2."},
 {id:"legacy",name:"Наследие",cost:4,parent:"prestigeEcho",desc:"Очки престижа ×1.75."},
-{id:"precision",name:"Абсолютная точность",cost:10,parent:"clickPower",desc:"Сила клика ×2."},
+{id:"precision",name:"Абсолютная точность",cost:10,parent:"clickPower",desc:"Сила клика ×1.80."},
 {id:"superEcho",name:"Сверхэхо",cost:6,parent:"prestigeEcho",desc:"Очки престижа ×1.50."},
 {id:"overdrive",name:"Красный разгон",cost:20,parent:"clickSurge",desc:"Сила клика ×2.50."},
 {id:"echoChamber",name:"Камера эха",cost:5,parent:"legacy",desc:"Очки престижа ×1.30."},
@@ -47,7 +47,7 @@ function blank(){return {clicks:0,runClicks:0,total:0,levels:{one:0,five:0,exp:0
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return blank();var s=blank(),u=x.levels||x.upgrades||{};s.clicks=n(x.clicks??x.balance);s.runClicks=n(x.runClicks??x.runTotal??x.totalRun);s.total=n(x.total??x.totalEarned??x.lifetime);s.levels.one=i(u.one??u.plusOne??u.click1);s.levels.five=i(u.five??u.plusFive??u.click5);s.levels.exp=i(u.exp??u.exponential??u.algorithm);s.levels.synergy=i(u.synergy??u.combo);s.points=n(x.points??x.prestigePoints??x.prestige);s.challengeTab=!!x.challengeTab||s.points>0;s.trialActive=!!x.trialActive;s.trialStart=n(x.trialStart);s.trialDone=!!x.trialDone;s.critUnlocked=!!x.critUnlocked||s.trialDone;s.trial2Active=!!x.trial2Active;s.trial2Done=!!x.trial2Done;s.autoUnlocked=!!x.autoUnlocked||s.trial2Done;s.autoEnabled=x.autoEnabled!==false;s.autoLastTick=n(x.autoLastTick)||Date.now();var t=x.tree??x.purchasedNodes??x.prestigeTree??[];s.tree=Array.isArray(t)?t.filter(function(v){return typeof v==="string"}):Object.keys(t||{}).filter(function(k){return t[k]});s.advanced=!!(x.advanced??x.advancedUnlocked??x.advancedOpen)||s.clicks>=100||s.runClicks>=100||s.total>=100||s.levels.exp+s.levels.synergy>0;s.last=n(x.last??x.lastTick)||Date.now();return s;}catch(e){return blank();}}
 var s=load();
 function owned(id){return s.tree.indexOf(id)>=0}function costTree(){return nodes.reduce(function(a,b){return a+(owned(b.id)?b.cost:0)},0)}function free(){return Math.max(0,Math.floor(s.points-costTree()))}
-function mult(){return (1+s.points*.25)*(owned("firstPulse")?1.25:1)}
+function mult(){return (1+s.points*.25)*(owned("firstPulse")?1.2:1)}
 function clickTreeMult(){return (owned("clickPower")?1.4:1)*(owned("clickSurge")?1.8:1)*(owned("precision")?1.8:1)*(owned("overdrive")?2.5:1)*(owned("megaClick")?8:1)*(owned("convergence")?1.8:1)*(owned("megaDominion")?4.5:1)*(owned("singularity")?20:1)*(owned("redSpark")?1.35:1)*(owned("crimsonOrbit")?1.6:1)*(owned("solarPulse")?2:1)*(owned("redZenith")?2.5:1)}
 function prestigeTreeMult(){return (owned("prestigeEcho")?1.4:1)*(owned("legacy")?1.6:1)*(owned("superEcho")?1.4:1)*(owned("echoChamber")?1.25:1)*(owned("convergence")?1.8:1)*(owned("megaPrestige")?4:1)*(owned("megaDominion")?2.5:1)*(owned("singularity")?8:1)}
 function clickPower(){var base=1+s.levels.one+5*s.levels.five,e=s.levels.exp,adv=(1+.20*e+.012*Math.pow(e,1.5))*(1+s.levels.synergy*.1*(Math.log1p(s.runClicks/100)/4+.25));return base*adv*mult()*clickTreeMult()}
@@ -66,7 +66,7 @@ function buyMax(id){var u=upgrades.find(function(x){return x.id===id}),left=s.cl
 function show(id){$(id).classList.add("open")}function hide(id){$(id).classList.remove("open")}
 function drawTree(){
 var pos={
-firstPulse:[900,900],redSpark:[900,680],crimsonOrbit:[900,460],solarPulse:[900,240],redZenith:[900,40],
+firstPulse:[900,900],redSpark:[900,700],crimsonOrbit:[900,500],solarPulse:[900,300],redZenith:[900,100],
 clickPower:[620,1120],prestigeEcho:[1180,1120],
 clickSurge:[390,1340],precision:[700,1340],legacy:[1100,1340],superEcho:[1410,1340],
 overdrive:[300,1580],echoChamber:[1420,1580],megaClick:[300,1860],megaPrestige:[1420,1860],
