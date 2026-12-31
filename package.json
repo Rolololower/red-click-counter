@@ -1,0 +1,39 @@
+{
+  "name": "red-clicker-desktop",
+  "version": "1.0.0",
+  "description": "Красная кнопка — автономная Windows-игра",
+  "main": "main.js",
+  "author": "Red Clicker",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.redclicker.desktop",
+    "productName": "Красная кнопка",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "game.html",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Красная кнопка",
+      "artifactName": "Red-Clicker-Setup-${version}.${ext}"
+    }
+  }
+}
