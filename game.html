@@ -24,31 +24,26 @@ var upgrades=[
 {id:"reactor",name:"Временной реактор",desc:"Создаёт пассивный доход каждую секунду.",base:500,g:1.5,group:1}
 ];
 var nodes=[
-{id:"firstPulse",name:"Первый импульс",cost:1,parent:"",desc:"Общий доход ×1.10."},
-{id:"masterHand",name:"Рука мастера",cost:2,parent:"firstPulse",desc:"+1 к базовой силе клика."},
-{id:"reactorHeart",name:"Сердце реактора",cost:2,parent:"firstPulse",desc:"Пассивный доход ×1.25."},
-{id:"prestigeEcho",name:"Эхо престижа",cost:3,parent:"firstPulse",desc:"Очки престижа ×1.15."},
-{id:"precision",name:"Точность",cost:3,parent:"masterHand",desc:"Сила клика ×1.15."},
-{id:"overload",name:"Перегрузка",cost:4,parent:"masterHand",desc:"Сила клика ×1.30."},
-{id:"deepReactor",name:"Глубокий реактор",cost:3,parent:"reactorHeart",desc:"Пассивный доход ×1.40."},
-{id:"autonomy",name:"Автономность",cost:5,parent:"reactorHeart",desc:"+0.5 дохода за уровень реактора."},
-{id:"legacy",name:"Наследие",cost:4,parent:"prestigeEcho",desc:"Очки престижа ×1.25."},
-{id:"superEcho",name:"Сверхэхо",cost:6,parent:"prestigeEcho",desc:"Очки престижа ×1.20."},
-{id:"quickCircuit",name:"Быстрый контур",cost:3,parent:"masterHand",desc:"Сила клика ×1.08."},
-{id:"focusedBurst",name:"Точный импульс",cost:4,parent:"precision",desc:"Сила клика ×1.12."},
-{id:"reactorCorePlus",name:"Ядро реактора",cost:4,parent:"reactorHeart",desc:"Пассивный доход ×1.12."},
-{id:"idleNetwork",name:"Сеть питания",cost:5,parent:"deepReactor",desc:"Пассивный доход ×1.15."},
-{id:"echoChamber",name:"Камера эха",cost:5,parent:"legacy",desc:"Очки престижа ×1.10."},
-{id:"convergence",name:"Схождение ветвей",cost:7,parent:"overload",parents:["overload","deepReactor"],desc:"Клик и пассивный доход ×1.08."}
+{id:"firstPulse",name:"Первый импульс",cost:1,parent:"",desc:"Общий доход и очки престижа ×1.25."},
+{id:"reactorHeart",name:"Сердце реактора",cost:2,parent:"firstPulse",desc:"Пассивный доход ×1.60."},
+{id:"prestigeEcho",name:"Эхо престижа",cost:3,parent:"firstPulse",desc:"Очки престижа ×1.50."},
+{id:"deepReactor",name:"Глубокий реактор",cost:3,parent:"reactorHeart",desc:"Пассивный доход ×1.75."},
+{id:"autonomy",name:"Автономность",cost:5,parent:"reactorHeart",desc:"+1.5 дохода за каждый уровень реактора."},
+{id:"legacy",name:"Наследие",cost:4,parent:"prestigeEcho",desc:"Очки престижа ×1.75."},
+{id:"superEcho",name:"Сверхэхо",cost:6,parent:"prestigeEcho",desc:"Очки престижа ×1.50."},
+{id:"reactorCorePlus",name:"Ядро реактора",cost:4,parent:"reactorHeart",desc:"Пассивный доход ×1.30."},
+{id:"idleNetwork",name:"Сеть питания",cost:5,parent:"deepReactor",desc:"Пассивный доход ×1.35."},
+{id:"echoChamber",name:"Камера эха",cost:5,parent:"legacy",desc:"Очки престижа ×1.30."},
+{id:"convergence",name:"Схождение ветвей",cost:7,parent:"deepReactor",parents:["deepReactor","legacy"],desc:"Пассивный доход и очки престижа ×1.25."}
 ];
 function blank(){return {clicks:0,runClicks:0,total:0,levels:{one:0,five:0,exp:0,synergy:0,reactor:0},advanced:false,points:0,tree:[],last:Date.now()};}
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return blank();var s=blank(),u=x.levels||x.upgrades||{};s.clicks=n(x.clicks??x.balance);s.runClicks=n(x.runClicks??x.runTotal??x.totalRun);s.total=n(x.total??x.totalEarned??x.lifetime);s.levels.one=i(u.one??u.plusOne??u.click1);s.levels.five=i(u.five??u.plusFive??u.click5);s.levels.exp=i(u.exp??u.exponential??u.algorithm);s.levels.synergy=i(u.synergy??u.combo);s.levels.reactor=i(u.reactor??u.timeReactor??u.auto);s.points=n(x.points??x.prestigePoints??x.prestige);var t=x.tree??x.purchasedNodes??x.prestigeTree??[];s.tree=Array.isArray(t)?t.filter(function(v){return typeof v==="string"}):Object.keys(t||{}).filter(function(k){return t[k]});s.advanced=!!(x.advanced??x.advancedUnlocked??x.advancedOpen)||s.clicks>=100||s.runClicks>=100||s.total>=100||s.levels.exp+s.levels.synergy+s.levels.reactor>0;s.last=n(x.last??x.lastTick)||Date.now();return s;}catch(e){return blank();}}
 var s=load();
 function owned(id){return s.tree.indexOf(id)>=0}function costTree(){return nodes.reduce(function(a,b){return a+(owned(b.id)?b.cost:0)},0)}function free(){return Math.max(0,Math.floor(s.points-costTree()))}
-function mult(){return (1+s.points*.25)*(owned("firstPulse")?1.1:1)}
-function clickPower(){var base=1+s.levels.one+5*s.levels.five+(owned("masterHand")?1:0),e=s.levels.exp,adv=(1+.20*e+.012*Math.pow(e,1.5))*(1+s.levels.synergy*.1*(Math.log1p(s.runClicks/100)/4+.25)),tree=(owned("precision")?1.15:1)*(owned("overload")?1.3:1)*(owned("quickCircuit")?1.08:1)*(owned("focusedBurst")?1.12:1)*(owned("convergence")?1.08:1);return base*adv*tree*mult()}
-function rate(){var l=s.levels.reactor;if(!l)return 0;return (l*.60*(1+Math.sqrt(s.runClicks/2500)*.1)+(owned("autonomy")?.5*l:0))*(owned("reactorHeart")?1.25:1)*(owned("deepReactor")?1.4:1)*(owned("reactorCorePlus")?1.12:1)*(owned("idleNetwork")?1.15:1)*(owned("convergence")?1.08:1)*mult()}
-function gain(){var k=Math.max(1,Math.floor(Math.sqrt(s.runClicks/GATE))),m=(owned("prestigeEcho")?1.15:1)*(owned("legacy")?1.25:1)*(owned("superEcho")?1.2:1)*(owned("echoChamber")?1.1:1);return Math.max(1,Math.floor(k*m))}
+function mult(){return (1+s.points*.25)*(owned("firstPulse")?1.25:1)}
+function clickPower(){var base=1+s.levels.one+5*s.levels.five,e=s.levels.exp,adv=(1+.20*e+.012*Math.pow(e,1.5))*(1+s.levels.synergy*.1*(Math.log1p(s.runClicks/100)/4+.25));return base*adv*mult()}
+function rate(){var l=s.levels.reactor;if(!l)return 0;return (l*.60*(1+Math.sqrt(s.runClicks/2500)*.1)+(owned("autonomy")?1.5*l:0))*(owned("reactorHeart")?1.6:1)*(owned("deepReactor")?1.75:1)*(owned("reactorCorePlus")?1.3:1)*(owned("idleNetwork")?1.35:1)*(owned("convergence")?1.25:1)*mult()}
+function gain(){var k=Math.max(1,Math.floor(Math.sqrt(s.runClicks/GATE))),m=(owned("prestigeEcho")?1.5:1)*(owned("legacy")?1.75:1)*(owned("superEcho")?1.5:1)*(owned("echoChamber")?1.3:1)*(owned("convergence")?1.25:1);return Math.max(1,Math.floor(k*m))}
 function fmt(v){if(!Number.isFinite(v))return "∞";if(Math.abs(v)<1000)return Math.abs(v)>=100?Math.floor(v).toLocaleString("ru-RU"):Number(v.toFixed(2)).toLocaleString("ru-RU");var u=["тыс.","млн","млрд","трлн","квадр.","квинт."],q=v,j=-1;while(Math.abs(q)>=1000&&j<u.length-1){q/=1000;j++}return (Math.abs(q)>=100?Math.floor(q):Number(q.toFixed(2))).toLocaleString("ru-RU")+" "+u[j]}
 function msg(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(function(){$("toast").classList.remove("show")},2200)}
 function save(){try{s.last=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}catch(e){msg("Не удалось сохранить прогресс браузера.")}}
@@ -64,26 +59,23 @@ function show(id){$(id).classList.add("open")}function hide(id){$(id).classList.
 function drawTree(){
 var pos={
 firstPulse:[550,90],
-masterHand:[190,280],precision:[100,470],overload:[280,470],quickCircuit:[80,680],focusedBurst:[280,680],
-reactorHeart:[550,280],deepReactor:[430,470],autonomy:[670,470],reactorCorePlus:[430,680],idleNetwork:[670,680],
-prestigeEcho:[910,280],legacy:[800,470],superEcho:[1020,470],echoChamber:[800,680],
+reactorHeart:[350,280],deepReactor:[220,470],autonomy:[470,470],reactorCorePlus:[220,680],idleNetwork:[470,680],
+prestigeEcho:[750,280],legacy:[650,470],superEcho:[850,470],echoChamber:[650,680],
 convergence:[550,850]
 };
-function branch(id){if(["masterHand","precision","overload","quickCircuit","focusedBurst"].includes(id))return "branchClick";if(["reactorHeart","deepReactor","autonomy","reactorCorePlus","idleNetwork"].includes(id))return "branchReactor";if(["prestigeEcho","legacy","superEcho","echoChamber"].includes(id))return "branchPrestige";return "branchRoot"}
+function branch(id){if(["reactorHeart","deepReactor","autonomy","reactorCorePlus","idleNetwork"].includes(id))return "branchReactor";if(["prestigeEcho","legacy","superEcho","echoChamber"].includes(id))return "branchPrestige";return "branchRoot"}
 function card(x){
 var own=owned(x.id),parents=x.parents||[x.parent],ready=!own&&parents.every(function(p){return !p||owned(p)})&&free()>=x.cost,p=pos[x.id]||[550,450];
 return '<button class="node '+branch(x.id)+' '+(own?"owned":ready?"ready":"")+'" style="left:'+p[0]+'px;top:'+p[1]+'px" data-node="'+x.id+'" '+(own||!ready?"disabled":"")+'><strong>'+(own?"✓ ":"")+x.name+'</strong><span class="cost">'+(own?"Открыто":"Цена: "+x.cost+" оч.")+'</span><small>'+x.desc+'</small></button>'
 }
 var edges=[
-["firstPulse","masterHand","branchClick"],["firstPulse","reactorHeart","branchReactor"],["firstPulse","prestigeEcho","branchPrestige"],
-["masterHand","precision","branchClick"],["masterHand","overload","branchClick"],["masterHand","quickCircuit","branchClick"],
-["precision","focusedBurst","branchClick"],
+["firstPulse","reactorHeart","branchReactor"],["firstPulse","prestigeEcho","branchPrestige"],
 ["reactorHeart","deepReactor","branchReactor"],["reactorHeart","autonomy","branchReactor"],["reactorHeart","reactorCorePlus","branchReactor"],["deepReactor","idleNetwork","branchReactor"],
 ["prestigeEcho","legacy","branchPrestige"],["prestigeEcho","superEcho","branchPrestige"],["legacy","echoChamber","branchPrestige"],
-["overload","convergence","crossLink"],["deepReactor","convergence","crossLink"]
+["deepReactor","convergence","crossLink"],["legacy","convergence","crossLink"]
 ];
 var paths=edges.map(function(e){var a=pos[e[0]],b=pos[e[1]],on=owned(e[0])&&owned(e[1]);return '<path class="'+e[2]+' '+(on?"linkOwned":"")+'" d="M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1]+'"/>'}).join("");
-$("treeView").innerHTML='<div class="treeTools"><button class="secondary" id="treeZoomOut">−</button><button class="secondary" id="treeZoomIn">+</button><button class="secondary" id="treeResetView">Сброс вида</button><span class="treeHint">Три ветви: клики · реактор · престиж. Перетаскивай поле, колёсико — масштаб.</span></div><div class="treeViewport" id="treeViewport"><div class="treeWorld" id="treeWorld"><svg viewBox="0 0 1100 940">'+paths+'</svg>'+nodes.map(card).join("")+'</div></div>';
+$("treeView").innerHTML='<div class="treeTools"><button class="secondary" id="treeZoomOut">−</button><button class="secondary" id="treeZoomIn">+</button><button class="secondary" id="treeResetView">Сброс вида</button><span class="treeHint">Две ветви: реактор · престиж. Перетаскивай поле, колёсико — масштаб.</span></div><div class="treeViewport" id="treeViewport"><div class="treeWorld" id="treeWorld"><svg viewBox="0 0 1100 940">'+paths+'</svg>'+nodes.map(card).join("")+'</div></div>';
 $("treeFunds").textContent="Свободно: "+free()+" очков из "+s.points;
 document.querySelectorAll("[data-node]").forEach(function(b){b.onclick=function(){buyNode(b.dataset.node)}});
 var view=$("treeViewport"),world=$("treeWorld"),scale=.62,tx=0,ty=8,drag=false,sx=0,sy=0,ox=0,oy=0;
